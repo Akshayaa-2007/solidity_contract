@@ -1,0 +1,59 @@
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+contract MoodDiary {
+    
+    address public owner;          
+    uint256 public totalEntries;   
+
+    
+    enum Mood {
+        Happy,
+        Sad,
+        Neutral,
+        Excited,
+        Angry
+    }
+
+    
+    struct MoodEntry {
+        Mood moodType;     
+        string note;       
+        uint256 timestamp; 
+    }
+
+    
+    mapping(address => MoodEntry) public entries;
+
+   
+    constructor() {
+        owner = msg.sender;
+        totalEntries = 0;
+    }
+
+    
+    function setMood(Mood _moodType, string memory _note) external {
+        
+        if (entries[msg.sender].timestamp == 0) {
+            totalEntries = totalEntries + 1;
+        }
+
+        entries[msg.sender] = MoodEntry({
+            moodType: _moodType,
+            note: _note,
+            timestamp: block.timestamp
+        });
+    }
+
+    
+    function getMood(
+        address _user
+    )
+        external
+        view
+        returns (Mood moodType, string memory note, uint256 timestamp)
+    {
+        MoodEntry storage entry = entries[_user];
+        return (entry.moodType, entry.note, entry.timestamp);
+    }
+}
